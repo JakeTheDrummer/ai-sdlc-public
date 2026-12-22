@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "writer": {
+    "skill": "deliver",
+    "version": "1.16.0"
+  },
+  "repo": "Owner/app",
+  "goal": null,
+  "goals": [],
+  "launch": null,
+  "autoMerge": {
+    "on": true,
+    "reason": null
+  },
+  "dispatching": {
+    "on": true,
+    "reason": null
+  },
+  "spendToday": {
+    "usd": null,
+    "limitUsd": null,
+    "date": null
+  },
+  "lastTick": null,
+  "updatedAt": "2026-12-07T10:15:00Z"
+}

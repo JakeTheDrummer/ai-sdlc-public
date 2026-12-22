@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "writer": {"skill": "implement", "version": "2.17.0"},
+  "repo": "Owner/app",
+  "issue": {"number": 7, "title": "feat: Draw the graph", "type": null, "url": "https://github.com/Owner/app/issues/7"},
+  "slice": null,
+  "mode": "lane",
+  "goal": {"label": "G2", "uid": "01JEX4M8Q2T5V7W9Y1Z3A5B7DB"},
+  "stage": "pr",
+  "stageSince": "2026-12-07T10:30:00Z",
+  "branch": "feat/app-7",
+  "worktree": "C:/wt/app-7",
+  "slot": 1,
+  "parked": {"on": "D-7-3", "since": "2026-12-07T11:32:16Z"},
+  "pr": {"number": 42, "draft": true},
+  "outcome": null,
+  "sessions": [
+    {"id": "s-a", "role": "lane", "since": "2026-12-07T09:00:00Z"},
+    {"id": "s-b", "role": "lane", "since": null}
+  ],
+  "updatedAt": "2026-12-07T12:00:00Z"
+}

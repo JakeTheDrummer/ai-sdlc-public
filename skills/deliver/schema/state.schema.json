@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JakeTheDrummer/ai-sdlc-public/skills/deliver/schema/state.schema.json",
+  "title": "state.json — the /deliver director's state",
+  "description": "The machine-readable copy of the Now section of state.md, written only by skills/deliver/scripts/state.py next to state.md (<root>/deliver/state.json). Every key is always present; unknown values are null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "writer", "repo", "goal", "goals", "launch", "autoMerge", "dispatching", "spendToday", "lastTick", "updatedAt"],
+  "properties": {
+    "schema": { "description": "The schema version; a reader refuses a number above the one it knows.", "const": 1 },
+    "writer": {
+      "description": "The skill that wrote the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill", "version"],
+      "properties": {
+        "skill": { "const": "deliver" },
+        "version": { "description": "The skill's version (SKILL.md), or unknown.", "type": "string", "pattern": "^(\\d+\\.\\d+\\.\\d+|unknown)$" }
+      }
+    },
+    "repo": { "description": "owner/name.", "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$" },
+    "goal": {
+      "description": "The first of goals (the highest-priority goal being delivered), for readers that know one goal; null when there is none.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["label", "uid"],
+      "properties": {
+        "label": { "description": "The goal's label, e.g. G2.", "type": "string", "pattern": "^\\S+$" },
+        "uid": { "description": "The goal's permanent uid (goals/ids.tsv); null when not known.", "type": ["string", "null"] }
+      }
+    },
+    "goals": {
+      "description": "Every goal being delivered side by side, in the goals file's order (its priority); empty when none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "uid", "slots", "by"],
+        "properties": {
+          "label": { "description": "The goal's label, e.g. G5.", "type": "string", "pattern": "^\\S+$" },
+          "uid": { "description": "The goal's permanent uid (goals/ids.tsv); null when not known.", "type": ["string", "null"] },
+          "slots": { "description": "The harness slots the goal is pinned to (goals.yaml slots:); empty: any slot no other goal pins.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
+          "by": { "description": "Who picks its tickets: the director's ticks, or /deliver next in a session of its own.", "enum": ["director", "next"] }
+        }
+      }
+    },
+    "launch": {
+      "description": "The launch proposal and whether the owner approved it; null before one is proposed.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["status", "at", "proposal"],
+      "properties": {
+        "status": { "enum": ["proposed", "approved"] },
+        "at": { "description": "When the status was set: a date-time, or a bare date when backfilled from an older state.md.", "type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\d(T\\d\\d:\\d\\d:\\d\\dZ)?$" },
+        "proposal": { "description": "The proposal's file name in <root>/deliver/; null when not known.", "type": ["string", "null"], "pattern": "^[^/\\\\]+$" }
+      }
+    },
+    "autoMerge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["on", "reason"],
+      "properties": {
+        "on": { "type": "boolean" },
+        "reason": { "description": "The pause cause (e.g. daily-ci-failure #4); null when auto-merge is on or was turned off.", "type": ["string", "null"] }
+      }
+    },
+    "dispatching": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["on", "reason"],
+      "properties": {
+        "on": { "type": "boolean" },
+        "reason": { "description": "null when dispatching is on; stopped (/deliver stop) or budget (the day's budget is reached).", "enum": [null, "stopped", "budget"] }
+      }
+    },
+    "spendToday": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["usd", "limitUsd", "date"],
+      "properties": {
+        "usd": { "type": ["number", "null"], "minimum": 0 },
+        "limitUsd": { "type": ["number", "null"], "minimum": 0 },
+        "date": { "description": "The UTC day the spend was recorded for; a reader treats a past date as stale.", "type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\d$" }
+      }
+    },
+    "lastTick": { "description": "When the director last ticked (UTC date-time); null if never.", "type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$" },
+    "updatedAt": { "description": "When state.py last wrote the file (UTC date-time).", "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$" }
+  }
+}

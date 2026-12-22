@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JakeTheDrummer/ai-sdlc-public/skills/implement/schema/run.schema.json",
+  "title": "run.json — one /implement run (or slice)",
+  "description": "The machine-readable copy of a run's fields, written only by skills/implement/scripts/run.sh next to run.md (<root>/<n>/run.json, or run-<slice>.json for a slice of a split issue). Every key is always present; unknown values are null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "writer", "repo", "issue", "slice", "mode", "goal", "stage", "stageSince", "branch", "worktree", "slot", "parked", "pr", "outcome", "sessions", "updatedAt"],
+  "properties": {
+    "schema": { "description": "The schema version; a reader refuses a number above the one it knows.", "const": 1 },
+    "writer": {
+      "description": "The skill that wrote the file.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill", "version"],
+      "properties": {
+        "skill": { "const": "implement" },
+        "version": { "description": "The skill's version (SKILL.md), or unknown.", "type": "string", "pattern": "^(\\d+\\.\\d+\\.\\d+|unknown)$" }
+      }
+    },
+    "repo": { "description": "owner/name.", "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$" },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "title", "type", "url"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "title": { "description": "The GitHub title, verbatim.", "type": ["string", "null"] },
+        "type": { "description": "feature, bug or chore, from the issue's Type field or label; null when unknown.", "type": ["string", "null"], "pattern": "^[a-z]+$" },
+        "url": { "type": ["string", "null"] }
+      }
+    },
+    "slice": { "description": "null for the whole issue; else the slice id, e.g. 74-2.", "type": ["string", "null"] },
+    "mode": { "enum": ["interactive", "lane"] },
+    "goal": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["label", "uid"],
+      "properties": {
+        "label": { "type": "string" },
+        "uid": { "type": ["string", "null"] }
+      }
+    },
+    "stage": { "enum": ["prepare", "plan", "build", "pr", "merged", "done", null] },
+    "stageSince": { "description": "When the stage began (UTC).", "type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$" },
+    "branch": { "type": ["string", "null"] },
+    "worktree": { "type": ["string", "null"] },
+    "slot": { "type": ["integer", "null"], "minimum": 0 },
+    "parked": {
+      "description": "Set while the run waits for an owner decision.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["on", "since"],
+      "properties": {
+        "on": { "description": "The decision id, e.g. D-24-34.", "type": "string" },
+        "since": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$" }
+      }
+    },
+    "pr": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["number", "draft"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "draft": { "type": "boolean" }
+      }
+    },
+    "outcome": { "enum": ["done", "parked", "failed", null] },
+    "sessions": {
+      "description": "The Claude Code sessions that ran run.sh begin on this run, in order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "since"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "since": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$" }
+        }
+      }
+    },
+    "updatedAt": { "type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$" }
+  }
+}

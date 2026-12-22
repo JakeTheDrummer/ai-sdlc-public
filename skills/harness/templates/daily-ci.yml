@@ -1,0 +1,64 @@
+# ai-sdlc daily checks: every check once a day on the default branch, instead of per pull
+# request. Each PR is gated by its lane's full local check set; this run is the backstop.
+# On failure it opens (or updates) one issue labelled daily-ci-failure, listing what merged
+# since the last green run; /deliver pauses auto-merge while that issue is open. On success it
+# closes the issue. Rendered by /harness ci from .claude/harness.config.json.
+name: ai-sdlc daily checks
+
+on:
+  schedule:
+    - cron: "__CRON__"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ai-sdlc-daily
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 200
+__SETUP__
+      - name: Checks
+        id: checks
+        run: |
+__COMMANDS__
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create daily-ci-failure --color B60205 --description "The daily ai-sdlc checks failed" --force >/dev/null
+          since="$(gh run list --workflow "${{ github.workflow }}" --status success --limit 1 --json headSha -q '.[0].headSha' || true)"
+          if [ -n "$since" ] && git cat-file -e "$since" 2>/dev/null; then
+            merged="$(git log --first-parent --format='- %h %s' "$since..HEAD")"
+          else
+            merged="$(git log --first-parent --since='26 hours ago' --format='- %h %s')"
+          fi
+          body="$(printf 'The daily checks failed on %s at %s.\n\nRun: %s\n\nMerged since the last green run:\n%s\n' \
+            "${{ github.ref_name }}" "$(git rev-parse --short HEAD)" "$RUN_URL" "${merged:-- (none found)}")"
+          open="$(gh issue list --label daily-ci-failure --state open --limit 1 --json number -q '.[0].number')"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "Daily checks failing on ${{ github.ref_name }}" --label daily-ci-failure --body "$body"
+          fi
+
+      - name: Close the failure issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label daily-ci-failure --state open --json number -q '.[].number'); do
+            gh issue close "$n" --comment "The daily checks passed again at $(git rev-parse --short HEAD)."
+          done

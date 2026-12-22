@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday record of work, read by the owner and their team
+   IDEA a lab notebook: dated entries down a margin rule, each with its plates (screenshots) and a tally of figures
+   PICTURE each chapter's lead screenshot set large like a mounted plate, the others as a contact strip; a chapter rail on top
+   COLOUR white / night #0d0e18, ink, ultramarine for dates and kinds, cool grey rules
+   TYPE Spectral for titles and figures, Inter for text
+   LAYOUT a date margin left of each entry on wide screens; stacked on phones; the rail scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#e9e9f1);--mute:light-dark(#5b5f6d,#a0a5b8);--rule:light-dark(#d8dae0,#2b2e44);--acc:light-dark(#1d2bd8,#8d97ff);--tint:light-dark(#eef0fc,#151935);--panel:light-dark(#f6f7f9,#13152a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;letter-spacing:0;margin:18px 0 6px;color:var(--mute)}
+p{margin:0 0 12px}
+.lede{font-size:18px;max-width:64ch;margin-top:14px;color:var(--mute)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));border-top:2px solid var(--ink);margin-top:24px}
+.tally div{padding:10px 14px 0 0}
+.tally b{display:block;font:600 clamp(26px,3vw,34px)/1.1 Spectral,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tally span{font-size:13.5px;color:var(--mute)}
+.tally b.nr{font:500 15px/1.9 Inter,sans-serif;color:var(--mute)}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-block:1px solid var(--rule);background:var(--tint)}
+.rail a{flex:none;display:grid;gap:2px;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);min-height:44px;max-width:260px}
+.rail a:hover,.rail a:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.rail small{color:var(--acc);font-weight:600;font-size:12.5px}
+.rail span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){.rail{position:sticky;top:0;z-index:2}}
+.entry{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:clamp(16px,3vw,40px);padding-block:clamp(28px,4vw,52px);border-bottom:1px solid var(--rule);scroll-margin-top:84px}
+.margin{border-right:3px solid var(--acc);padding-right:16px;align-self:start;position:sticky;top:96px}
+.date{font:600 18px/1.2 Spectral,serif}
+.kind{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--acc);background:var(--tint);padding:2px 9px;border-radius:10px}
+.built{font-size:17.5px;max-width:68ch;margin-top:12px}
+.plate{margin:18px 0 0;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+.plate button{all:unset;display:block;cursor:zoom-in;width:100%}
+.plate img{display:block;width:100%;max-height:560px;object-fit:contain;background:var(--panel)}
+.plate figcaption,.strip figcaption{font-size:13.5px;color:var(--mute);padding:8px 12px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.strip figure{margin:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.strip button{all:unset;display:block;cursor:zoom-in;width:100%}
+.strip img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:0;border-top:1px solid var(--ink);margin-top:20px}
+.figs div{padding:8px 12px 4px 0}
+.figs b{display:block;font:600 22px/1.15 Spectral,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs b.nr{font:500 14px/1.6 Inter,sans-serif;color:var(--mute)}
+.figs span{font-size:13px;color:var(--mute)}
+ul{margin:0;padding-left:1.2em}
+li{margin-bottom:5px}
+.links{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px;font-size:14px}
+.links a{color:var(--acc)}
+.empty{max-width:60ch;color:var(--mute);font-size:17px}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1400px)}
+dialog::backdrop{background:rgb(0 0 0/.78)}
+dialog img{display:block;max-width:100%;max-height:86vh;border-radius:8px}
+dialog p{color:#eee;font-size:14px;margin:8px 2px 0}
+dialog button{position:fixed;top:14px;right:14px;min-height:44px;min-width:44px;border-radius:22px;border:0;font:600 15px Inter,sans-serif;cursor:pointer}
+@media(max-width:760px){.entry{grid-template-columns:minmax(0,1fr)}.margin{position:static;border-right:0;border-left:3px solid var(--acc);padding:0 0 0 12px}}
+@media(prefers-reduced-motion:no-preference){.entry{animation:rise .5s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p id="repo" style="color:var(--mute);margin-bottom:8px">Development log</p>
+  <h1 id="title">Development log</h1>
+  <p class="lede" id="lede">What was built, how, what it cost and how it turned out, one chapter per milestone.</p>
+  <div class="tally" id="tally" hidden></div>
+</div></header>
+<nav class="rail" id="rail" aria-label="Chapters" hidden></nav>
+<main class="band" style="padding-top:0"><div class="wrap" id="log"><p class="empty" style="padding-top:32px">Loading the log…</p></div></main>
+<dialog id="viewer" aria-label="Picture"><button type="button" id="close">Close</button><img id="vimg" alt=""><p id="vcap"></p></dialog>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const money = (v) => '$' + Number(v).toLocaleString('en', { maximumFractionDigits: v >= 100 ? 0 : 2 });
+  const fmtDate = (s) => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  const safeSrc = (s) => typeof s === 'string' && /^img\/[A-Za-z0-9._\/-]+$/.test(s) && !s.includes('..') ? s : null;
+  const safeUrl = (u) => typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null;
+  const kinds = { goal: 'Goal reached', epic: 'Epic delivered', ui: 'UI delivered', quality: 'Quality improvement' };
+
+  const viewer = $('viewer');
+  const open = (src, cap) => { $('vimg').src = src; $('vimg').alt = cap || ''; $('vcap').textContent = cap || ''; try { viewer.showModal(); } catch (e) { viewer.setAttribute('open', ''); } };
+  $('close').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+
+  const picture = (img, cls) => {
+    const src = safeSrc(img.src); if (!src) return null;
+    const fig = el('figure', cls);
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Enlarge: ' + (img.caption || 'picture'));
+    const i = el('img'); i.src = src; i.alt = img.caption || ''; i.loading = 'lazy';
+    b.appendChild(i); b.addEventListener('click', () => open(src, img.caption));
+    fig.appendChild(b);
+    if (img.caption) fig.appendChild(el('figcaption', null, img.caption));
+    return fig;
+  };
+
+  const figures = (m) => {
+    const rows = [
+      ['slices', 'slices', (v) => String(v)], ['cost_usd', 'estimated cost', money], ['elapsed_days', 'days, start to finish', (v) => String(v)],
+      ['owner_turns', 'your turns', String], ['agent_decisions', 'decisions by agents', String], ['owner_decisions', 'decisions by you', String],
+      ['review_bugs', 'bugs caught in review', String], ['tests_added', 'tests added', String], ['suppressions_added', 'suppressions added', String],
+      ['first_pass_rate', 'checks passing first time', (v) => Math.round(v * 100) + '%'],
+    ];
+    const box = el('div', 'figs');
+    for (const [k, label, f] of rows) {
+      if (!(k in (m || {}))) continue;
+      const d = el('div'); const v = m[k];
+      const b = el('b', v == null ? 'nr' : null, v == null ? 'not recorded' : f(v));
+      d.append(b, el('span', null, label)); box.appendChild(d);
+    }
+    return box.childElementCount ? box : null;
+  };
+
+  const chapter = (c) => {
+    const sec = el('section', 'entry'); sec.id = 'c-' + String(c.id || '').replace(/[^A-Za-z0-9-]/g, '');
+    const margin = el('div', 'margin');
+    const p = c.period || {};
+    margin.append(el('div', 'date', fmtDate(p.to || p.from)));
+    if (p.from && p.to && p.from !== p.to) margin.append(el('div', null, 'from ' + fmtDate(p.from)));
+    margin.append(el('span', 'kind', kinds[c.kind] || 'Milestone'));
+    const body = el('div');
+    body.append(el('h2', null, c.title || 'Untitled chapter'));
+    if (c.built) body.append(el('p', 'built', c.built));
+    const imgs = Array.isArray(c.images) ? c.images : [];
+    const lead = imgs.length ? picture(imgs[0], 'plate') : null;
+    if (lead) body.append(lead);
+    if (imgs.length > 1) { const s = el('div', 'strip'); for (const i of imgs.slice(1, 6)) { const f = picture(i); if (f) s.append(f); } if (s.childElementCount) body.append(s); }
+    const f = figures(c.metrics); if (f) body.append(f);
+    const list = (title, items, map) => { if (!Array.isArray(items) || !items.length) return; body.append(el('h3', null, title)); const ul = el('ul'); for (const it of items) ul.append(el('li', null, map ? map(it) : String(it))); body.append(ul); };
+    list('How it was done', c.how);
+    list('What it delivers', c.features);
+    list('Decisions along the way', c.decisions, (d) => (d.by === 'owner' ? 'You decided: ' : 'Agents decided: ') + (d.text || ''));
+    const links = (Array.isArray(c.links) ? c.links : []).filter((l) => safeUrl(l.url));
+    if (links.length) { const box = el('div', 'links'); for (const l of links) { const a = el('a', null, l.label || l.url); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; box.append(a); } body.append(box); }
+    sec.append(margin, body);
+    return sec;
+  };
+
+  const render = (data) => {
+    const chapters = (Array.isArray(data.chapters) ? data.chapters : []).slice().sort((a, b) => String((b.period || {}).to || '').localeCompare(String((a.period || {}).to || '')));
+    if (data.product) { $('title').textContent = data.product + ' development log'; document.title = data.product + ' log'; }
+    if (data.repo) $('repo').textContent = data.repo;
+    const log = $('log'); log.replaceChildren();
+    if (!chapters.length) { log.append(el('p', 'empty', 'No chapters yet. The first one appears here when a milestone is reached and approved: a goal or epic done, a piece of UI delivered, or a significant quality improvement.')); return; }
+    // Totals add only what chapters recorded; a measure no chapter recorded is "not recorded",
+    // never 0, and a partial total says how many chapters it covers.
+    const total = (k) => {
+      const vals = chapters.map((c) => (c.metrics || {})[k]).filter((v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)));
+      return { sum: vals.reduce((t, v) => t + Number(v), 0), n: vals.length };
+    };
+    const first = chapters[chapters.length - 1].period || {};
+    const tally = $('tally');
+    const cell = (value, label, nr) => { const d = el('div'); d.append(el('b', nr ? 'nr' : null, value), el('span', null, label)); tally.append(d); };
+    cell(String(chapters.length), chapters.length === 1 ? 'chapter' : 'chapters');
+    for (const [k, label, f] of [['slices', 'slices delivered', String], ['cost_usd', 'estimated cost', money]]) {
+      const t = total(k);
+      if (!t.n) cell('not recorded', label, true);
+      else cell(f(t.sum), t.n < chapters.length ? `${label} (${t.n} of ${chapters.length} chapters recorded)` : label);
+    }
+    cell(fmtDate(first.from || first.to), 'log begins');
+    tally.hidden = false;
+    const rail = $('rail');
+    for (const c of chapters) { const a = el('a'); a.href = '#c-' + String(c.id || '').replace(/[^A-Za-z0-9-]/g, ''); a.append(el('small', null, fmtDate((c.period || {}).to)), el('span', null, c.title || '')); rail.append(a); }
+    rail.hidden = false;
+    for (const c of chapters) log.append(chapter(c));
+    if (location.hash) document.querySelector(location.hash.replace(/[^#A-Za-z0-9-]/g, ''))?.scrollIntoView();
+  };
+
+  fetch('entries.json', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(() => { $('log').replaceChildren(el('p', 'empty', 'The log could not be loaded (entries.json is missing or unreadable).')); });
+}
+</script>
+</body>
+</html>

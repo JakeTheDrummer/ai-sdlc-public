@@ -1,0 +1,617 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<meta name="ai-sdlc-dashboard-page" content="2.16.0">
+<style>
+.sd{display:grid;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.sd h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.sd h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.sd p{margin:0}
+.sd-lede{max-width:72ch;margin-top:var(--cds-gap-sm)!important;font-size:var(--cds-font-size-body)}
+.sd-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.sd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0;display:grid;gap:var(--cds-gap-sm);align-content:start}
+.sd-kpi b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.sd-chart{position:relative;min-height:280px}
+.sd-chart svg{display:block;width:100%}
+.sd-chart .axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.sd-chart .axis path,.sd-chart .axis line{stroke:var(--cds-chart-axis)}
+.sd-chart .grid line{stroke:var(--cds-chart-grid)}
+.sd-chart .grid path{display:none}
+.sd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2;display:grid;gap:2px}
+.sd-tip span{color:var(--cds-text-secondary)}
+.sd-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.sd-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sd-rows{display:grid;gap:var(--cds-gap-sm)}
+.sd-row{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em 3.5em 4.5em;gap:var(--cds-gap-sm);align-items:center;font-size:var(--cds-font-size-body)}
+.sd-track{background:var(--cds-chart-grid);border-radius:2px;height:12px}
+.sd-bar{height:12px;border-radius:2px}
+.sd-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-scroll{overflow-x:auto}
+.sd table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.sd th{text-align:left;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);border-bottom:1px solid var(--color-border-line);padding:6px 10px 6px 0;white-space:nowrap}
+.sd td{border-bottom:1px solid var(--color-border-line);padding:6px 10px 6px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd .n{text-align:right}
+.sd-dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--cds-gap-md)}
+.sd-dec b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.sd-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--cds-gap-md)}
+.sd-item{display:grid;gap:var(--cds-gap-xs);align-content:start;min-width:0}
+.sd-shot{aspect-ratio:16/10;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden;background:var(--color-bg);display:grid;place-items:center}
+.sd-shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.sd-shot span{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-sm);text-align:center}
+.sd-item h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0;overflow-wrap:anywhere}
+.sd-item p{font-size:var(--cds-font-size-caption);overflow-wrap:anywhere}
+.sd a{color:inherit;text-decoration:underline;text-decoration-color:var(--color-border-line);text-underline-offset:2px}
+.sd a:hover{text-decoration-color:currentColor}
+.sd td.t{white-space:normal;min-width:16em;max-width:28em}
+.sd-nr{color:var(--color-fg-muted);font-family:var(--font-anthropic-sans)!important;font-size:var(--cds-font-size-body)!important}
+.sd details summary{cursor:pointer;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.sd details dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:var(--cds-font-size-caption);margin:var(--cds-gap-sm) 0 0}
+.sd details dt{font-weight:var(--cds-font-weight-medium)}
+.sd details dd{margin:0;color:var(--color-fg-muted)}
+</style>
+
+<div class="sd">
+  <header id="summary">
+    <h1>AI SDLC delivery</h1>
+    <p class="sd-lede">Agents spent an estimated <b class="dash-skeleton" data-draw="t-all" data-source="split" data-field="all_cost" data-row="0">—</b> in all: <b class="dash-skeleton" data-draw="t-lanes" data-source="split" data-field="lanes_cost" data-row="0">—</b> in the lanes' <b class="dash-skeleton" data-draw="t-slices" data-source="totals" data-field="slices" data-row="0">—</b> slices and <b class="dash-skeleton" data-draw="t-dir" data-source="split" data-field="director_cost" data-row="0">—</b> in the director's sessions, whatever was done in them. A slice cost a median of <b class="dash-skeleton" data-draw="t-median" data-source="totals" data-field="median_cost" data-row="0">—</b> a slice, and the orchestrator session took <b class="dash-skeleton" data-draw="t-orch" data-source="totals" data-field="orch_share" data-row="0">—</b> of it, over <b class="dash-skeleton" data-draw="t-tokens" data-source="totals" data-field="total_tokens" data-row="0">—</b> tokens.</p>
+    <p class="sd-muted">Costs are API-equivalent estimates from Claude Code transcripts, not bills. Refreshed by <code>/deliver dashboard</code>.</p>
+  </header>
+
+  <section id="kpis" class="sd-kpis">
+    <div class="sd-card sd-kpi"><span class="sd-muted">Slices delivered</span><b class="dash-skeleton" data-draw="k-slices" data-source="totals" data-field="slices" data-row="0">—</b><span class="sd-muted">one PR each, all time</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Estimated cost</span><b class="dash-skeleton" data-draw="k-cost" data-source="totals" data-field="total_cost" data-row="0">—</b><span class="sd-muted">all slices (lanes)</span></div>
+    <div class="sd-card sd-kpi" id="kpi-director"><span class="sd-muted">Director</span><b class="dash-skeleton" data-draw="k-dir" data-source="split" data-field="director_cost" data-row="0">—</b><span class="sd-muted"><span data-draw="k-dir-share" data-source="split" data-field="director_share" data-row="0">—</span> of all cost: everything its sessions did, outside any slice</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Median per slice</span><b class="dash-skeleton" data-draw="k-median" data-source="totals" data-field="median_cost" data-row="0">—</b><span class="sd-muted">estimated cost</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Orchestrator share</span><b class="dash-skeleton" data-draw="k-orch" data-source="totals" data-field="orch_share" data-row="0">—</b><span class="sd-muted">of all cost</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Tokens</span><b class="dash-skeleton" data-draw="k-tokens" data-source="totals" data-field="total_tokens" data-row="0">—</b><span class="sd-muted">all slices, every role</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Median tokens per slice</span><b class="dash-skeleton" data-draw="k-mtokens" data-source="totals" data-field="median_tokens" data-row="0">—</b><span class="sd-muted">input, output and cache</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Cache reads</span><b class="dash-skeleton" data-draw="k-cache" data-source="totals" data-field="cache_share" data-row="0">—</b><span class="sd-muted">of all tokens, priced lowest</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Median elapsed time</span><b class="dash-skeleton" data-draw="k-wall" data-source="totals" data-field="median_wall" data-row="0">—</b><span class="sd-muted">minutes a slice, waiting included</span></div>
+    <div class="sd-card sd-kpi"><span class="sd-muted">Owner turns</span><b class="dash-skeleton" data-draw="k-turns" data-source="totals" data-field="median_turns" data-row="0">—</b><span class="sd-muted">median messages from you a slice</span></div>
+  </section>
+
+  <section id="delivered" class="sd-card">
+    <h2>Recently delivered</h2>
+    <p class="sd-muted">The latest slices, newest first: what each one built, with its pictures where the run kept any. Titles open the ticket.</p>
+    <div class="sd-gallery" data-draw="gallery" data-source="slices images"></div>
+  </section>
+
+  <section id="cost-chart" class="sd-card">
+    <h2>Cost per slice, by role</h2>
+    <p class="sd-muted">Each bar is one slice, oldest first. Point at a bar for its figures.</p>
+    <div class="sd-legend"><span><i data-c="0"></i>Orchestrator</span><span><i data-c="1"></i>Planner</span><span><i data-c="2"></i>Implementer</span><span><i data-c="3"></i>Review</span><span><i data-c="4"></i>Other</span></div>
+    <div class="sd-chart" data-draw="costchart" data-source="slices"></div>
+  </section>
+
+  <div class="sd-two">
+    <section id="roles" class="sd-card">
+      <h2>Where the cost goes</h2>
+      <p class="sd-muted">Total estimated cost by role, its share, and the role's tokens.</p>
+      <div class="sd-rows" data-draw="roles" data-source="by_role"></div>
+    </section>
+    <section id="token-kinds" class="sd-card">
+      <h2>Tokens by kind</h2>
+      <p class="sd-muted">All slices and roles. Cache reads are most of the volume but cost a tenth of fresh input, so tokens and cost tell different stories.</p>
+      <div class="sd-rows" data-draw="token-kinds" data-source="token_kinds"></div>
+    </section>
+    <section id="versions" class="sd-card">
+      <h2>By /implement version</h2>
+      <p class="sd-muted">Compare skill versions slice for slice.</p>
+      <div class="sd-scroll"><table data-source="by_version" data-row-key="version">
+        <thead><tr><th data-field="version">Version</th><th class="n" data-field="slices">Slices</th><th class="n" data-field="median_cost">Median cost</th><th class="n" data-field="median_turns">Median turns</th><th class="n" data-field="median_wall">Median minutes</th></tr></thead>
+        <tbody data-draw="versions"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section id="director" class="sd-card">
+    <h2>Director</h2>
+    <p class="sd-muted">Sessions that ran /deliver, a row per session and day, counted here and never in a slice. The figures are everything such a session did, not only planning, dispatching and watching lanes: design, goal and ticket shaping, skill or dashboard changes and other questions asked there are in them too, as are its subagents that name no ticket. Context is what each call re-read; a long session re-reads more on every call.</p>
+    <div class="sd-dec">
+      <div><span class="sd-muted">Estimated cost</span><b class="dash-skeleton" data-draw="dr-cost" data-source="director_totals" data-field="cost" data-row="0">—</b></div>
+      <div><span class="sd-muted">Calls</span><b class="dash-skeleton" data-draw="dr-calls" data-source="director_totals" data-field="calls" data-row="0">—</b></div>
+      <div><span class="sd-muted">Median context per call</span><b class="dash-skeleton" data-draw="dr-ctx" data-source="director_totals" data-field="context_median" data-row="0">—</b></div>
+      <div><span class="sd-muted">Sessions</span><b class="dash-skeleton" data-draw="dr-sessions" data-source="director_totals" data-field="sessions" data-row="0">—</b></div>
+    </div>
+    <p class="sd-muted" id="director-empty" hidden>No director usage collected yet. /deliver collects it from ai-sdlc 2.11; an earlier session can be backfilled from its transcript.</p>
+    <div class="sd-scroll"><table data-source="director" data-row-key="session,day">
+      <thead><tr><th data-field="day">Day</th><th data-field="goal">Goal</th><th data-field="session">Session</th><th data-field="model">Model</th><th class="n" data-field="calls">Calls</th><th class="n" data-field="context_median">Median context</th><th class="n" data-field="context_max">Largest context</th><th class="n" data-field="total_tokens">Tokens</th><th class="n" data-field="total_cost">Cost</th></tr></thead>
+      <tbody data-draw="director-table"></tbody>
+    </table></div>
+  </section>
+
+  <section id="quality" class="sd-card">
+    <h2>Code quality</h2>
+    <p class="sd-muted">Counted in each slice's added lines, its checks and its code review. Slices from before a measure existed say "not recorded" rather than zero.</p>
+    <div class="sd-dec">
+      <div><span class="sd-muted">Suppressions added</span><b class="dash-skeleton" data-draw="q-supp" data-source="quality" data-field="suppressions" data-row="0">—</b></div>
+      <div><span class="sd-muted">TODOs added</span><b class="dash-skeleton" data-draw="q-todo" data-source="quality" data-field="todos" data-row="0">—</b></div>
+      <div><span class="sd-muted">Tests added</span><b class="dash-skeleton" data-draw="q-tests" data-source="quality" data-field="tests" data-row="0">—</b></div>
+      <div><span class="sd-muted">Test share of new lines</span><b class="dash-skeleton" data-draw="q-share" data-source="quality" data-field="test_share" data-row="0">—</b></div>
+      <div><span class="sd-muted">Bugs found in review</span><b class="dash-skeleton" data-draw="q-review" data-source="quality" data-field="review_bugs" data-row="0">—</b></div>
+      <div><span class="sd-muted">New warnings</span><b class="dash-skeleton" data-draw="q-warn" data-source="quality" data-field="warnings_new" data-row="0">—</b></div>
+      <div><span class="sd-muted">Runtime errors in tests</span><b class="dash-skeleton" data-draw="q-rt" data-source="quality" data-field="runtime_errors" data-row="0">—</b></div>
+      <div><span class="sd-muted">Checks passing first time</span><b class="dash-skeleton" data-draw="q-first" data-source="quality" data-field="first_pass" data-row="0">—</b></div>
+    </div>
+    <div class="sd-scroll"><table data-source="slices" data-row-key="repo,slice">
+      <thead><tr><th data-field="issue_title">Slice</th><th class="n" data-field="suppressions_added">Suppressions</th><th class="n" data-field="todos_added">TODOs</th><th class="n" data-field="tests_added">Tests</th><th class="n" data-field="test_line_share">Test share</th><th class="n" data-field="review_confirmed">Review bugs</th><th class="n" data-field="warnings_new">New warnings</th><th class="n" data-field="runtime_errors">Runtime errors</th><th class="n" data-field="checks_first_pass">First pass</th></tr></thead>
+      <tbody data-draw="quality-table"></tbody>
+    </table></div>
+  </section>
+
+  <section id="decisions" class="sd-card">
+    <h2>Decisions</h2>
+    <p class="sd-muted">Recorded by runs as they happen. Slices from before metrics existed have none.</p>
+    <div class="sd-dec">
+      <div><span class="sd-muted">Taken by agents</span><b class="dash-skeleton" data-draw="d-auto" data-source="decision_totals" data-field="auto" data-row="0">—</b></div>
+      <div><span class="sd-muted">Asked of you</span><b class="dash-skeleton" data-draw="d-owner" data-source="decision_totals" data-field="owner" data-row="0">—</b></div>
+      <div><span class="sd-muted">Hours waiting on you</span><b class="dash-skeleton" data-draw="d-wait" data-source="decision_totals" data-field="wait_h" data-row="0">—</b></div>
+      <div><span class="sd-muted">Slices reporting</span><b class="dash-skeleton" data-draw="d-rep" data-source="decision_totals" data-field="reporting" data-row="0">—</b></div>
+    </div>
+    <p class="sd-muted" id="dec-empty" hidden>No run has reported decisions yet. They appear here once runs use ai-sdlc 2.5 or later.</p>
+    <div class="sd-scroll"><table data-source="decisions" data-row-key="id,status">
+      <thead><tr><th data-field="ts">When</th><th data-field="issue">Issue</th><th data-field="id">Decision</th><th data-field="class">Class</th><th data-field="by">By</th><th data-field="status">Status</th></tr></thead>
+      <tbody data-draw="dec-table"></tbody>
+    </table></div>
+  </section>
+
+  <div class="sd-two">
+    <section id="lanes" class="sd-card">
+      <h2>Lanes</h2>
+      <p class="sd-muted" id="lanes-empty" hidden>No lanes yet. They appear once /deliver dispatches work.</p>
+      <div class="sd-scroll"><table data-source="lanes" data-row-key="repo,issue">
+        <thead><tr><th data-field="lane">Lane</th><th data-field="goal">Goal</th><th data-field="issue">Issue</th><th data-field="stage">Stage</th><th data-field="status">Status</th><th data-field="model">Model</th><th data-field="since">Since</th><th data-field="pr">PR</th></tr></thead>
+        <tbody data-draw="lanes"></tbody>
+      </table></div>
+    </section>
+    <section id="goals" class="sd-card">
+      <h2>Goals</h2>
+      <p class="sd-muted" id="goals-empty" hidden>No goals yet. They appear once /deliver goal has shaped one and /deliver has run.</p>
+      <div class="sd-scroll"><table data-source="goals" data-row-key="repo,id">
+        <thead><tr><th data-field="id">Goal</th><th data-field="outcome">Outcome</th><th data-field="status">Status</th><th class="n" data-field="checks_met">Checks met</th><th class="n" data-field="checks_total">of</th><th data-field="lanes_running">Lanes</th></tr></thead>
+        <tbody data-draw="goals"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section id="slice-table" class="sd-card">
+    <h2>Every slice</h2>
+    <p class="sd-muted">Newest first. Blank metric cells: the run predates metrics.</p>
+    <div class="sd-scroll"><table data-source="slices" data-row-key="repo,slice">
+      <thead><tr><th data-field="issue_title">What was built</th><th data-field="slice">Slice</th><th data-field="pr">PR</th><th data-field="start">Started</th><th class="n" data-field="total_cost">Cost</th><th class="n" data-field="total_tokens">Tokens</th><th class="n" data-field="wall_min">Minutes</th><th class="n" data-field="user_turns">Your turns</th><th class="n" data-field="questions">Question rounds</th><th class="n" data-field="auto_decisions">Agent decisions</th><th class="n" data-field="owner_decisions">Your decisions</th><th class="n" data-field="review_confirmed">Review bugs</th><th data-field="merge_route">Merged by</th></tr></thead>
+      <tbody data-draw="slices"></tbody>
+    </table></div>
+  </section>
+
+  <details id="definitions">
+    <summary>What the figures mean</summary>
+    <dl>
+      <dt>Slice</dt><dd>One pull request's worth of an issue, built with /implement.</dd>
+      <dt>Estimated cost</dt><dd>Tokens from Claude Code transcripts priced at API rates; on a subscription it is a comparison, not a bill.</dd>
+      <dt>Tokens</dt><dd>Input, output, cache-read and cache-write tokens from the transcripts, summed over every call of the slice; cache reads are re-reads of context already sent, and are priced far below fresh input.</dd>
+      <dt>Director</dt><dd>Every call of a session that ran /deliver: planning, dispatching and watching lanes, and any other work done in that session. Its cost is shown on its own, never inside a slice. Work done in sessions that never ran /deliver is not part of it.</dd>
+      <dt>Lane model</dt><dd>The model the director chose for a lane's coordinator session, and why; the planner always runs on Opus.</dd>
+      <dt>Orchestrator</dt><dd>The main session that runs the gates and waits for you; planner, implementer and review are its subagents.</dd>
+      <dt>Elapsed time</dt><dd>From a slice's first to last call, so it includes time waiting for you.</dd>
+      <dt>Agent decisions</dt><dd>Choices an agent took within the written rules (autonomy.yaml).</dd>
+      <dt>Your decisions</dt><dd>Questions a run asked of you; lanes wait for them, never defaulting.</dd>
+      <dt>Suppressions added</dt><dd>New lines that switch a check off: lint or type ignores, warning pragmas, coverage ignores, suppression attributes.</dd>
+      <dt>Test share</dt><dd>Of the lines a slice added, the share that were in test files.</dd>
+      <dt>New warnings</dt><dd>Warnings in the slice's checks above the count recorded for the same check on the default branch.</dd>
+      <dt>Runtime errors</dt><dd>Uncaught exceptions, page errors and console errors seen while tests or a hand check ran the app.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+window.sdNum = (v) => (v === null || v === undefined || v === '' ? NaN : +v);
+window.sdRoles = ['orchestrator', 'planner', 'implementer', 'review', 'other'];
+const num = window.sdNum;
+
+dash.calc('totals', {
+  inputs: ['slices'],
+  title: 'Totals across slices',
+  description: 'Count of slices, total and median estimated cost, the orchestrator share of total cost (%), medians of elapsed minutes and owner turns, total and median tokens, and the share of tokens that were cache reads (%).',
+  fn: (slices) => {
+    const costs = slices.map((r) => num(r.total_cost)).filter(Number.isFinite);
+    const total = d3.sum(costs);
+    const orch = d3.sum(slices, (r) => num(r.orchestrator_cost) || 0);
+    const tokens = d3.sum(slices, (r) => num(r.total_tokens) || 0);
+    const cacheRead = d3.sum(slices, (r) => d3.sum(window.sdRoles, (k) => num(r[k + '_cache_read']) || 0));
+    return [{
+      slices: slices.length,
+      total_cost: +total.toFixed(2),
+      median_cost: +(d3.median(costs) ?? 0).toFixed(2),
+      orch_share: total ? +(100 * orch / total).toFixed(1) : 0,
+      median_wall: d3.median(slices, (r) => num(r.wall_min)) ?? 0,
+      median_turns: d3.median(slices, (r) => num(r.user_turns)) ?? 0,
+      total_tokens: tokens,
+      median_tokens: d3.median(slices, (r) => num(r.total_tokens)) ?? 0,
+      cache_share: tokens ? +(100 * cacheRead / tokens).toFixed(1) : 0,
+    }];
+  },
+});
+
+dash.calc('director_totals', {
+  inputs: ['director'],
+  title: 'Director totals',
+  description: 'Across the director\'s session-days, all work done in those sessions: estimated cost, main-session calls, distinct sessions, and the median of each day\'s median context per call (tokens).',
+  fn: (director) => [{
+    cost: +d3.sum(director, (r) => num(r.total_cost) || 0).toFixed(2),
+    calls: d3.sum(director, (r) => num(r.calls) || 0),
+    sessions: new Set(director.map((r) => r.session)).size,
+    context_median: d3.median(director, (r) => num(r.context_median)) ?? null,
+  }],
+});
+
+dash.calc('split', {
+  inputs: ['slices', 'director'],
+  title: 'Lanes and director',
+  description: 'Estimated cost of all slices (the lanes), of everything done in the director\'s sessions, both together, and the director\'s share of both (%).',
+  fn: (slices, director) => {
+    const lanes = d3.sum(slices, (r) => num(r.total_cost) || 0);
+    const dir = d3.sum(director, (r) => num(r.total_cost) || 0);
+    const all = lanes + dir;
+    return [{ lanes_cost: +lanes.toFixed(2), director_cost: +dir.toFixed(2), all_cost: +all.toFixed(2), director_share: all ? +(100 * dir / all).toFixed(1) : 0 }];
+  },
+});
+
+dash.calc('by_role', {
+  inputs: ['slices'],
+  title: 'Cost by role',
+  description: 'Sum of each role\'s estimated cost across slices, its share of the total (%), and the role\'s tokens (input, output, cache read and cache write).',
+  fn: (slices) => {
+    const roles = ['orchestrator', 'planner', 'implementer', 'review', 'other'];
+    const kinds = ['input', 'output', 'cache_read', 'cache_write'];
+    const sums = roles.map((role) => ({ role, cost: +d3.sum(slices, (r) => +r[role + '_cost'] || 0).toFixed(2), tokens: d3.sum(slices, (r) => d3.sum(kinds, (k) => +r[role + '_' + k] || 0)) }));
+    const total = d3.sum(sums, (s) => s.cost);
+    return sums.map((s) => ({ ...s, share: total ? +(100 * s.cost / total).toFixed(1) : 0 }));
+  },
+});
+
+dash.calc('token_kinds', {
+  inputs: ['slices'],
+  title: 'Tokens by kind',
+  description: 'Input, output, cache-read and cache-write tokens summed over every role and slice, and each kind\'s share of all tokens (%).',
+  fn: (slices) => {
+    const kinds = ['input', 'output', 'cache_read', 'cache_write'];
+    const roles = ['orchestrator', 'planner', 'implementer', 'review', 'other'];
+    const sums = kinds.map((kind) => ({ kind, tokens: d3.sum(slices, (r) => d3.sum(roles, (role) => +r[role + '_' + kind] || 0)) }));
+    const total = d3.sum(sums, (s) => s.tokens);
+    return sums.map((s) => ({ ...s, share: total ? +(100 * s.tokens / total).toFixed(1) : 0 }));
+  },
+});
+
+dash.calc('by_version', {
+  inputs: ['slices'],
+  title: 'Slices by /implement version',
+  description: 'Per skill version: slice count and medians of estimated cost, owner turns and elapsed minutes.',
+  fn: (slices) => {
+    const groups = d3.groups(slices, (r) => r.skill_version || 'unknown');
+    return groups.map(([version, rows]) => ({
+      version,
+      slices: rows.length,
+      median_cost: +(d3.median(rows, (r) => +r.total_cost) ?? 0).toFixed(2),
+      median_turns: d3.median(rows, (r) => (r.user_turns === '' ? NaN : +r.user_turns)) ?? 0,
+      median_wall: d3.median(rows, (r) => (r.wall_min === '' ? NaN : +r.wall_min)) ?? 0,
+    })).sort((a, b) => d3.ascending(a.version, b.version));
+  },
+});
+
+dash.calc('decision_totals', {
+  inputs: ['slices'],
+  title: 'Decision totals',
+  description: 'Across slices that reported metrics: decisions agents took, decisions asked of the owner, and hours spent waiting on the owner.',
+  fn: (slices) => {
+    const rep = slices.filter((r) => r.auto_decisions !== '' && r.auto_decisions != null);
+    return [{
+      reporting: rep.length,
+      auto: d3.sum(rep, (r) => +r.auto_decisions || 0),
+      owner: d3.sum(rep, (r) => +r.owner_decisions || 0),
+      wait_h: +(d3.sum(rep, (r) => +r.owner_wait_min || 0) / 60).toFixed(1),
+    }];
+  },
+});
+
+dash.calc('quality', {
+  inputs: ['slices'],
+  title: 'Code quality totals',
+  description: 'Sums of suppressions, TODOs and tests added, the median test share of added lines, review bugs found, new warnings and runtime errors, and the share of slices whose full checks passed first time (%), each over the slices that recorded it.',
+  fn: (slices) => {
+    const has = (k) => slices.filter((r) => r[k] !== '' && r[k] != null);
+    const sum = (k) => { const rows = has(k); return rows.length ? d3.sum(rows, (r) => +r[k] || 0) : null; };
+    const fp = has('checks_first_pass');
+    const share = d3.median(has('test_line_share'), (r) => +r.test_line_share);
+    return [{
+      suppressions: sum('suppressions_added'),
+      todos: sum('todos_added'),
+      tests: sum('tests_added'),
+      test_share: share == null ? null : +(100 * share).toFixed(0),
+      review_bugs: sum('review_confirmed'),
+      warnings_new: sum('warnings_new'),
+      runtime_errors: sum('runtime_errors'),
+      first_pass: fp.length ? +(100 * d3.mean(fp, (r) => +r.checks_first_pass)).toFixed(0) : null,
+    }];
+  },
+});
+
+const money = d3.format('$,.2f');
+const money0 = d3.format('$,.0f');
+const int = d3.format(',.0f');
+const one = d3.format(',.1~f');
+const big = (v) => d3.format('.3~s')(v).replace('G', 'B');
+
+const fills = [
+  ['t-slices', 'totals', 'slices', int], ['t-all', 'split', 'all_cost', money], ['t-lanes', 'split', 'lanes_cost', money], ['t-dir', 'split', 'director_cost', money],
+  ['k-dir', 'split', 'director_cost', money0], ['k-dir-share', 'split', 'director_share', (v) => one(v) + '%'],
+  ['dr-cost', 'director_totals', 'cost', money], ['dr-calls', 'director_totals', 'calls', int], ['dr-ctx', 'director_totals', 'context_median', big], ['dr-sessions', 'director_totals', 'sessions', int], ['t-median', 'totals', 'median_cost', money], ['t-orch', 'totals', 'orch_share', (v) => one(v) + '%'],
+  ['k-slices', 'totals', 'slices', int], ['k-cost', 'totals', 'total_cost', money0], ['k-median', 'totals', 'median_cost', money], ['k-orch', 'totals', 'orch_share', (v) => one(v) + '%'],
+  ['k-wall', 'totals', 'median_wall', int], ['k-turns', 'totals', 'median_turns', one],
+  ['t-tokens', 'totals', 'total_tokens', big], ['k-tokens', 'totals', 'total_tokens', big], ['k-mtokens', 'totals', 'median_tokens', big], ['k-cache', 'totals', 'cache_share', (v) => one(v) + '%'],
+  ['d-auto', 'decision_totals', 'auto', int], ['d-owner', 'decision_totals', 'owner', int], ['d-wait', 'decision_totals', 'wait_h', one], ['d-rep', 'decision_totals', 'reporting', int],
+  ['q-supp', 'quality', 'suppressions', int], ['q-todo', 'quality', 'todos', int], ['q-tests', 'quality', 'tests', int], ['q-share', 'quality', 'test_share', (v) => int(v) + '%'],
+  ['q-review', 'quality', 'review_bugs', int], ['q-warn', 'quality', 'warnings_new', int], ['q-rt', 'quality', 'runtime_errors', int], ['q-first', 'quality', 'first_pass', (v) => int(v) + '%'],
+];
+for (const [name, src, field, fmt] of fills) {
+  dash.draw(name, (el) => {
+    const d = dash.data(src);
+    if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = d.status === 'error' ? 'failed to load' : '—'; return; }
+    const v = d.data[0][field];
+    el.classList.toggle('sd-nr', v === null || v === undefined);
+    el.textContent = v === null || v === undefined ? 'not recorded' : fmt(v);
+  });
+}
+
+dash.onData(() => {
+  for (const i of document.querySelectorAll('.sd-legend i[data-c]')) i.style.background = dash.colors[+i.dataset.c % dash.colors.length];
+  const toggle = (id, src, test) => {
+    const el = document.getElementById(id);
+    const d = dash.data(src);
+    if (el) el.hidden = !(d.status === 'ok' && test(d.data));
+  };
+  toggle('lanes-empty', 'lanes', (rows) => rows.length === 0);
+  toggle('goals-empty', 'goals', (rows) => rows.length === 0);
+  toggle('dec-empty', 'decisions', (rows) => rows.length === 0);
+  toggle('director-empty', 'director', (rows) => rows.length === 0);
+});
+</script>
+
+<script>
+const sdCell = (tr, text, cls) => {
+  const td = document.createElement('td');
+  if (text instanceof Node) td.appendChild(text); else td.textContent = text;
+  if (cls) td.className = cls;
+  tr.appendChild(td);
+  return td;
+};
+// A link only to a web address; anything else is shown as text.
+const sdLink = (text, href) => {
+  if (typeof href === 'string' && /^https?:\/\//i.test(href)) {
+    const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; return a;
+  }
+  return document.createTextNode(text);
+};
+const sdTitle = (r) => r.issue_title || r.pr_title || r.summary || r.slice || '';
+const sdBlank = (v) => (v === null || v === undefined || v === '' ? '' : v);
+const sdDate = d3.utcFormat('%-d %b %Y');
+const sdTime = d3.utcFormat('%-d %b %H:%M');
+const sdParse = (s) => (s ? new Date(s) : null);
+
+function sdTable(name, src, key, cols, sort) {
+  dash.draw(name, (tb) => {
+    const d = dash.data(src);
+    tb.replaceChildren();
+    if (d.status === 'error') { const tr = document.createElement('tr'); const td = sdCell(tr, 'This table failed to load.'); td.colSpan = cols.length; tb.appendChild(tr); return; }
+    if (d.status !== 'ok') return;
+    const rows = sort ? [...d.data].sort(sort) : d.data;
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = key.map((k) => String(r[k] ?? '')).join(',');
+      for (const [field, fmt, cls] of cols) sdCell(tr, fmt ? fmt(r[field], r) : sdBlank(r[field]), cls);
+      tb.appendChild(tr);
+    }
+  });
+}
+
+const sdNumCell = (f) => (v) => (v === '' || v == null ? '' : f(+v));
+sdTable('slices', 'slices', ['repo', 'slice'], [
+  ['issue_title', (v, r) => sdLink(sdTitle(r), r.issue_url), 't'], ['slice'],
+  ['pr', (v, r) => (v ? sdLink('#' + v, r.pr_url) : '')], ['start', (v) => (v ? sdDate(sdParse(v)) : '')],
+  ['total_cost', sdNumCell(d3.format('$,.2f')), 'n'], ['total_tokens', sdNumCell(d3.format(',.0f')), 'n'], ['wall_min', sdNumCell(d3.format(',.0f')), 'n'], ['user_turns', null, 'n'], ['questions', null, 'n'],
+  ['auto_decisions', null, 'n'], ['owner_decisions', null, 'n'], ['review_confirmed', null, 'n'], ['merge_route'],
+], (a, b) => d3.descending(a.start, b.start));
+const sdOrBlank = (f) => (v) => (v === '' || v == null ? '' : f(+v));
+dash.draw('quality-table', (tb) => {
+  const d = dash.data('slices');
+  tb.replaceChildren();
+  if (d.status === 'error') { const tr = document.createElement('tr'); const td = sdCell(tr, 'This table failed to load.'); td.colSpan = 9; tb.appendChild(tr); return; }
+  if (d.status !== 'ok') return;
+  const rows = [...d.data].sort((a, b) => d3.descending(a.start, b.start)).slice(0, 25);
+  const cols = [
+    ['suppressions_added', sdOrBlank(d3.format(',.0f'))], ['todos_added', sdOrBlank(d3.format(',.0f'))], ['tests_added', sdOrBlank(d3.format(',.0f'))],
+    ['test_line_share', sdOrBlank((v) => d3.format('.0%')(v))], ['review_confirmed', sdOrBlank(d3.format(',.0f'))], ['warnings_new', sdOrBlank(d3.format(',.0f'))],
+    ['runtime_errors', sdOrBlank(d3.format(',.0f'))], ['checks_first_pass', (v) => (v === '' || v == null ? '' : (+v ? 'yes' : 'no'))],
+  ];
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    tr.dataset.key = [r.repo ?? '', r.slice ?? ''].join(',');
+    sdCell(tr, sdLink(sdTitle(r), r.issue_url), 't');
+    for (const [field, fmt] of cols) sdCell(tr, fmt(r[field]), 'n');
+    tb.appendChild(tr);
+  }
+});
+
+dash.draw('gallery', (el) => {
+  const d = dash.data('slices');
+  const im = dash.data('images');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'Recent work failed to load.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const pics = new Map();
+  for (const r of im.status === 'ok' ? im.data : []) {
+    const k = [r.repo, r.issue, r.slice].join('|');
+    if (!pics.has(k) && typeof r.url === 'string' && r.url.startsWith('/_blob/')) pics.set(k, r);
+  }
+  const rows = [...d.data].filter((r) => r.start).sort((a, b) => d3.descending(a.start, b.start)).slice(0, 12);
+  if (!rows.length) { el.textContent = 'Nothing delivered yet.'; return; }
+  for (const r of rows) {
+    const item = document.createElement('article'); item.className = 'sd-item';
+    const shot = document.createElement('div'); shot.className = 'sd-shot';
+    const pic = pics.get([r.repo, r.issue, r.slice].join('|'));
+    if (pic) {
+      const img = document.createElement('img'); img.src = pic.url; img.alt = pic.caption || sdTitle(r); img.loading = 'lazy';
+      shot.appendChild(img);
+    } else {
+      const s = document.createElement('span'); s.textContent = 'No pictures kept for this slice'; shot.appendChild(s);
+    }
+    const h = document.createElement('h3'); h.appendChild(sdLink(sdTitle(r), r.issue_url));
+    const meta = document.createElement('p'); meta.className = 'sd-muted';
+    meta.append(`#${r.issue} · `);
+    if (r.pr) { meta.append(sdLink('PR #' + r.pr, r.pr_url)); meta.append(' · '); }
+    meta.append(r.start ? sdDate(sdParse(r.start)) + ' · ' : '');
+    const cost = document.createElement('span'); cost.textContent = d3.format('$,.2f')(+r.total_cost || 0);
+    cost.dataset.source = 'slices'; cost.dataset.field = 'total_cost'; cost.dataset.where = 'slice=' + String(r.slice).replace(/[%&=]/g, encodeURIComponent);
+    meta.append(cost);
+    const sum = document.createElement('p'); sum.textContent = r.summary && r.summary !== sdTitle(r) ? r.summary : '';
+    item.append(shot, h, meta);
+    if (sum.textContent) item.append(sum);
+    el.appendChild(item);
+  }
+});
+
+sdTable('versions', 'by_version', ['version'], [
+  ['version'], ['slices', null, 'n'], ['median_cost', (v) => d3.format('$,.2f')(v), 'n'], ['median_turns', (v) => d3.format(',.1~f')(v), 'n'], ['median_wall', (v) => d3.format(',.0f')(v), 'n'],
+]);
+sdTable('dec-table', 'decisions', ['id', 'status'], [
+  ['ts', (v) => (v ? sdTime(sdParse(v)) : '')], ['issue', (v) => (v ? '#' + v : '')], ['id'], ['class'], ['by'], ['status'],
+], (a, b) => d3.descending(a.ts, b.ts));
+sdTable('director-table', 'director', ['session', 'day'], [
+  ['day'], ['goal'], ['session', (v) => (v ? String(v).slice(0, 8) : '')], ['model'], ['calls', null, 'n'],
+  ['context_median', sdNumCell((v) => d3.format('.3~s')(v)), 'n'], ['context_max', sdNumCell((v) => d3.format('.3~s')(v)), 'n'],
+  ['total_tokens', sdNumCell((v) => d3.format('.3~s')(v).replace('G', 'B')), 'n'], ['total_cost', sdNumCell(d3.format('$,.2f')), 'n'],
+], (a, b) => d3.descending(a.day, b.day) || d3.descending(a.start, b.start));
+sdTable('lanes', 'lanes', ['repo', 'issue'], [
+  // The issue links to its ticket page (what it delivers and where it stands) once one is published.
+  ['lane'], ['goal'], ['issue', (v, r) => (v ? sdLink('#' + v, r.page) : '')], ['stage'], ['status'], ['model', (v, r) => (v ? v + (r.model_reason ? ' (' + r.model_reason + ')' : '') : '')], ['since', (v) => (v ? sdTime(sdParse(v)) : '')], ['pr', (v) => (v ? '#' + v : '')],
+]);
+sdTable('goals', 'goals', ['repo', 'id'], [
+  ['id'], ['outcome'], ['status'], ['checks_met', null, 'n'], ['checks_total', null, 'n'],
+  // Each goal's own lanes, so goals delivered side by side show their own progress.
+  ['lanes_running', (v, r) => [[r.lanes_running, 'running'], [r.lanes_parked, 'parked'], [r.lanes_waiting, 'waiting merge'], [r.lanes_done, 'done']]
+    .filter(([n]) => +n > 0).map(([n, s]) => n + ' ' + s).join(' · ')],
+]);
+
+dash.draw('roles', (el) => {
+  const d = dash.data('by_role');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'This breakdown failed to load.'; return; }
+  if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
+  const max = d3.max(d.data, (r) => r.cost) || 1;
+  const names = { orchestrator: 'Orchestrator', planner: 'Planner', implementer: 'Implementer', review: 'Review', other: 'Other' };
+  d.data.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'sd-row';
+    const label = document.createElement('span'); label.textContent = names[r.role] || r.role;
+    const track = document.createElement('div'); track.className = 'sd-track';
+    const bar = document.createElement('div'); bar.className = 'sd-bar';
+    bar.style.width = (100 * r.cost / max).toFixed(1) + '%'; bar.style.background = dash.colors[i % dash.colors.length];
+    track.appendChild(bar);
+    const cost = document.createElement('span'); cost.className = 'sd-num'; cost.textContent = d3.format('$,.0f')(r.cost);
+    cost.dataset.source = 'by_role'; cost.dataset.field = 'cost'; cost.dataset.where = 'role=' + r.role;
+    const share = document.createElement('span'); share.className = 'sd-num sd-muted'; share.textContent = d3.format(',.1~f')(r.share) + '%';
+    share.dataset.source = 'by_role'; share.dataset.field = 'share'; share.dataset.where = 'role=' + r.role;
+    const tok = document.createElement('span'); tok.className = 'sd-num sd-muted'; tok.textContent = d3.format('.3~s')(r.tokens || 0).replace('G', 'B');
+    tok.dataset.source = 'by_role'; tok.dataset.field = 'tokens'; tok.dataset.where = 'role=' + r.role;
+    row.append(label, track, cost, share, tok);
+    el.appendChild(row);
+  });
+});
+
+dash.draw('token-kinds', (el) => {
+  const d = dash.data('token_kinds');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'This breakdown failed to load.'; return; }
+  if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
+  const max = d3.max(d.data, (r) => r.tokens) || 1;
+  const names = { input: 'Input', output: 'Output', cache_read: 'Cache read', cache_write: 'Cache write' };
+  d.data.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'sd-row';
+    const label = document.createElement('span'); label.textContent = names[r.kind] || r.kind;
+    const track = document.createElement('div'); track.className = 'sd-track';
+    const bar = document.createElement('div'); bar.className = 'sd-bar';
+    bar.style.width = (100 * r.tokens / max).toFixed(1) + '%'; bar.style.background = dash.colors[i % dash.colors.length];
+    track.appendChild(bar);
+    const tok = document.createElement('span'); tok.className = 'sd-num'; tok.textContent = d3.format('.3~s')(r.tokens).replace('G', 'B');
+    tok.dataset.source = 'token_kinds'; tok.dataset.field = 'tokens'; tok.dataset.where = 'kind=' + r.kind;
+    const share = document.createElement('span'); share.className = 'sd-num sd-muted'; share.textContent = d3.format(',.1~f')(r.share) + '%';
+    share.dataset.source = 'token_kinds'; share.dataset.field = 'share'; share.dataset.where = 'kind=' + r.kind;
+    const pad = document.createElement('span');
+    row.append(label, track, tok, share, pad);
+    el.appendChild(row);
+  });
+});
+
+dash.draw('costchart', (el) => {
+  const d = dash.data('slices');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'The chart failed to load.'; return; }
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+  const roles = ['orchestrator', 'planner', 'implementer', 'review', 'other'];
+  const rows = [...d.data].filter((r) => r.start).sort((a, b) => d3.ascending(a.start, b.start)).map((r) => {
+    const o = { key: r.repo + ' ' + r.slice, slice: r.slice, pr: r.pr, start: new Date(r.start), total: +r.total_cost || 0, tokens: +r.total_tokens || 0 };
+    for (const k of roles) o[k] = +r[k + '_cost'] || 0;
+    return o;
+  });
+  const W = Math.max(el.clientWidth, 280), H = 260;
+  const m = { top: 10, right: 8, bottom: 26, left: 8 };
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).nice().range([H - m.bottom, m.top]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', `Estimated cost of each of ${rows.length} slices, stacked by role, oldest first`);
+  const probe = svg.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('$,.0f')));
+  let wide = 0; probe.selectAll('text').each(function () { wide = Math.max(wide, this.getComputedTextLength()); });
+  probe.remove();
+  m.left = Math.ceil(wide) + 14;
+  const x = d3.scaleBand().domain(rows.map((r) => r.key)).range([m.left, W - m.right]).padding(0.18);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(''));
+  svg.append('g').attr('class', 'axis y-axis').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('$,.0f')));
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - m.left) / 90))));
+  const xAxis = svg.append('g').attr('class', 'axis x-axis').attr('transform', `translate(0,${H - m.bottom})`)
+    .call(d3.axisBottom(x).tickValues(rows.filter((_, i) => i % every === 0).map((r) => r.key)).tickFormat((k) => d3.utcFormat('%-d %b')(rows.find((r) => r.key === k).start)).tickSizeOuter(0));
+  // Drop any date label that would touch the one before it, a y-axis label or the chart's edges,
+  // measured as drawn, so the axis stays readable at any width and any number of slices.
+  const frame = svg.node().getBoundingClientRect();
+  const yBoxes = [...svg.node().querySelectorAll('.y-axis text')].map((t) => t.getBoundingClientRect());
+  let lastRight = -Infinity;
+  xAxis.selectAll('.tick').each(function () {
+    const t = this.querySelector('text');
+    if (!t) return;
+    const b = t.getBoundingClientRect();
+    const hitsY = yBoxes.some((q) => b.left < q.right + 4 && b.right > q.left - 4 && b.top < q.bottom + 2 && b.bottom > q.top - 2);
+    if (b.left < lastRight + 8 || b.left < frame.left || b.right > frame.right || hitsY) this.remove();
+    else lastRight = b.right;
+  });
+  const stack = d3.stack().keys(roles)(rows);
+  svg.append('g').selectAll('g').data(stack).join('g').style('fill', (_, i) => dash.colors[i % dash.colors.length])
+    .selectAll('rect').data((s) => s).join('rect')
+    .attr('x', (p) => x(p.data.key)).attr('width', x.bandwidth())
+    .attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])));
+  const tip = document.createElement('div'); tip.className = 'sd-tip'; tip.hidden = true; el.appendChild(tip);
+  const names = { orchestrator: 'Orchestrator', planner: 'Planner', implementer: 'Implementer', review: 'Review', other: 'Other' };
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (r) => x(r.key) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.top).attr('height', H - m.top - m.bottom)
+    .style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev, r) => {
+      tip.replaceChildren();
+      const head = document.createElement('strong'); head.textContent = `${r.slice}${r.pr ? ' · PR #' + r.pr : ''} · ${d3.utcFormat('%-d %b %Y')(r.start)}`; tip.appendChild(head);
+      const tot = document.createElement('div'); tot.textContent = 'Total ' + d3.format('$,.2f')(r.total) + (r.tokens ? ' · ' + d3.format('.3~s')(r.tokens).replace('G', 'B') + ' tokens' : ''); tip.appendChild(tot);
+      for (const k of roles) { if (!r[k]) continue; const line = document.createElement('span'); line.textContent = `${names[k]} ${d3.format('$,.2f')(r[k])}`; tip.appendChild(line); }
+      tip.hidden = false;
+      const [px, py] = d3.pointer(ev, el);
+      const tw = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px';
+      tip.style.top = Math.max(0, py - 10) + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+});
+</script>

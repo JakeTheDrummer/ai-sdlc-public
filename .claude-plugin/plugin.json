@@ -1,0 +1,10 @@
+{
+  "name": "ai-sdlc",
+  "version": "2.41.0",
+  "description": "SDLC skills for Claude Code: /implement (issue to PR, interactive or as an unattended lane) with its planner, implementer, gatekeeper, code-quality, second-review and risk agents; /deliver (a director that runs parallel lanes toward the owner's goals and keeps a metrics dashboard); /harness (isolated slots and a shared job budget for parallel lanes, plus a daily CI run); /product-design and /pm (from idea to sized, dependency-ordered tickets); /ui-design (screens drawn, approved and recorded for agents to build from); /devlog (a visual development log, one chapter per milestone); /standards and /screenshots.",
+  "author": {
+    "name": "JakeTheDrummer"
+  },
+  "repository": "https://github.com/JakeTheDrummer/ai-sdlc-public",
+  "license": "Apache-2.0"
+}

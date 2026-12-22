@@ -1,0 +1,13 @@
+{
+  "name": "ai-sdlc",
+  "owner": {
+    "name": "JakeTheDrummer"
+  },
+  "plugins": [
+    {
+      "name": "ai-sdlc",
+      "source": "./",
+      "description": "SDLC skills: /implement (with lane mode) and its agents, /deliver, /devlog, /harness, /product-design, /ui-design, /pm, /standards and /screenshots."
+    }
+  ]
+}

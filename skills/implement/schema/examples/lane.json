@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "writer": {"skill": "implement", "version": "2.17.0"},
+  "repo": "Owner/app",
+  "issue": {"number": 71, "title": "Show the lane's stage on its card", "type": "feature", "url": "https://github.com/Owner/app/issues/71"},
+  "slice": null,
+  "mode": "lane",
+  "goal": {"label": "G1", "uid": "01JEX4M8Q2T5V7W9Y1Z3A5B7C9"},
+  "stage": "merged",
+  "stageSince": "2026-12-07T12:40:11Z",
+  "branch": "feat/app-71",
+  "worktree": "C:/repos/app/.claude/worktrees/app-71",
+  "slot": 1,
+  "parked": null,
+  "pr": {"number": 130, "draft": false},
+  "outcome": "done",
+  "sessions": [
+    {"id": "5f0c2a7e-91d4-4b1a-8e36-0d2f7b6c4a10", "role": "lane", "since": "2026-12-07T09:02:44Z"}
+  ],
+  "updatedAt": "2026-12-07T12:40:11Z"
+}

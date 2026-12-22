@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "writer": {"skill": "implement", "version": "2.17.0"},
+  "repo": "Owner/app",
+  "issue": {"number": 74, "title": "Group a lane's agents under its card", "type": "feature", "url": "https://github.com/Owner/app/issues/74"},
+  "slice": "74-2",
+  "mode": "lane",
+  "goal": {"label": "G2", "uid": "01JEX4M8Q2T5V7W9Y1Z3A5B7DA"},
+  "stage": "pr",
+  "stageSince": "2026-12-07T11:20:05Z",
+  "branch": "feat/app-74-2",
+  "worktree": "C:/repos/app/.claude/worktrees/app-74-2",
+  "slot": 2,
+  "parked": {"on": "D-74-5", "since": "2026-12-07T11:32:16Z"},
+  "pr": {"number": 133, "draft": true},
+  "outcome": "parked",
+  "sessions": [
+    {"id": "0b8d5e72-6c13-4a97-8f20-9d4e1a7c3b58", "role": "lane", "since": "2026-12-07T10:48:19Z"}
+  ],
+  "updatedAt": "2026-12-07T11:32:16Z"
+}
