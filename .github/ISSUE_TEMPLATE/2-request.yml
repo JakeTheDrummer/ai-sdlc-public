@@ -1,0 +1,27 @@
+name: Request or idea
+description: Suggest a change, an addition or something to explain better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues here are public, so leave out anything private about your project.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: The situation, and what makes it hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: A rough idea is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?
+      description: What you do instead for now, or links and examples.

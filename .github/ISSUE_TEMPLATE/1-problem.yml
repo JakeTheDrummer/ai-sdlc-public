@@ -1,0 +1,73 @@
+name: Report a problem
+description: Something failed, or did not do what the instructions say.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues here are public. Before you submit, remove passwords, keys, tokens and anything private about your project from what you paste.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is it about?
+      options:
+        - Installing or setting up
+        - /implement
+        - /deliver
+        - /harness
+        - /pm
+        - /product-design
+        - /ui-design
+        - /standards
+        - /screenshots
+        - /devlog
+        - The documentation
+        - Something else, or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+      description: The command you ran and the steps before it.
+      placeholder: |
+        1. Ran /implement #12
+        2. Approved the plan
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message or output
+      description: Paste only the relevant part, with private details removed.
+      render: text
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Your Claude Code version (`claude --version`) and the ai-sdlc version (in `.claude-plugin/plugin.json`), if you know them.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have removed secrets and private details.
+          required: true
