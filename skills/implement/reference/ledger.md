@@ -41,6 +41,11 @@ slice is collected, its transcripts can be deleted.
 `collect`, so update the file when prices change and re-collect or backfill. On a
 subscription plan the figure is an API-equivalent estimate, not a bill.
 
+A model missing from the file counts as $0, so `collect`, `director`, `report` and `rollup`
+print a warning that names it. Add its rates, then re-collect the slices that used it (and
+re-run `usage director` for director sessions) while their transcripts still exist: saved
+rows keep the old cost until then. Fast mode's higher rates are not counted.
+
 ### Reports and backfill
 
 ```sh

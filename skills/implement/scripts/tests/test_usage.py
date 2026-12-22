@@ -145,6 +145,41 @@ class CollectForeignSession(unittest.TestCase):
         self.assertEqual(r["implementer_calls"], "1")
 
 
+    def test_a_model_without_a_price_is_named_and_recollecting_fixes_the_saved_row(self):
+        for f in (self.config / "projects").rglob("*.jsonl"):
+            f.write_text(f.read_text(encoding="utf-8").replace("claude-sonnet-5-5", "claude-opus-5-6"), encoding="utf-8")
+        ledger = self.home / "Owner" / "bridge" / "usage.csv"
+        prices = usage.load_prices()
+        old = {**prices, "models": {k: v for k, v in prices["models"].items() if k != "claude-opus-5-6"}}
+        out = io.StringIO()
+        with mock.patch.object(usage, "load_prices", lambda: old):
+            self.assertIn("no price for claude-opus-5-6", self.collect()[0])
+            with contextlib.redirect_stdout(out):
+                usage.cmd_report(argparse.Namespace(repo=REPO, out=""))
+                usage.cmd_rollup(argparse.Namespace(repo=REPO, out=str(self.tmp / "dash")))
+        self.assertEqual(out.getvalue().count("no price for claude-opus-5-6"), 2)
+        self.assertEqual(usage.read_csv(ledger)[0]["total_cost"], "0.00")
+
+        self.assertNotIn("WARNING", self.collect()[0])
+        # 4 calls of 10 input, 20,000 output and 1,000 cache-read tokens at $4, $20 and $0.20.
+        self.assertEqual([r["total_cost"] for r in usage.read_csv(ledger)], ["1.60"])
+
+
+class Prices(unittest.TestCase):
+    def cost(self, model, **tokens):
+        return usage.cost(model, {**dict.fromkeys(usage.TOKENS, 0), **tokens}, usage.load_prices())
+
+    def test_current_models_and_dated_ids_have_a_price(self):
+        self.assertEqual(usage.unpriced(["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-4-5-20251001"],
+                                        usage.load_prices()), [])
+        self.assertAlmostEqual(self.cost("claude-opus-5-6", input=1_000_000, cw5m=1_000_000, cw1h=1_000_000), 17)
+        self.assertAlmostEqual(self.cost("claude-sonnet-5-6", output=1_000_000, cache_read=1_000_000), 10.1)
+
+    def test_a_long_prompt_is_charged_at_the_long_rate(self):
+        self.assertAlmostEqual(self.cost("claude-haiku-5-5", input=1000, cache_read=99_000), 0.00109)
+        self.assertAlmostEqual(self.cost("claude-haiku-5-5", input=1000, cache_read=99_001), 0.00545005)
+
+
 DIRECTOR = "d1d1d1d1-0000-4000-8000-000000000001"
 
 
@@ -202,6 +237,12 @@ class DirectorUsage(unittest.TestCase):
         # Collecting again replaces the rows instead of adding to them.
         self.run_cmd(usage.cmd_director, repo=REPO, session=DIRECTOR, transcript="", goal="G1")
         self.assertEqual(len(usage.read_csv(self.home / "Owner" / "bridge" / "director.csv")), 2)
+
+    def test_a_subagent_model_without_a_price_is_named(self):
+        sub = self.path.parent / DIRECTOR / "subagents" / "agent-g.jsonl"
+        sub.write_text(sub.read_text(encoding="utf-8").replace("claude-opus-5-5", "claude-new-9"), encoding="utf-8")
+        out = self.run_cmd(usage.cmd_director, repo=REPO, session=DIRECTOR, transcript="", goal="G1").splitlines()
+        self.assertEqual(["claude-new-9" in l for l in out], [False, True])
 
     def test_backfill_from_a_transcript_and_rollup(self):
         self.run_cmd(usage.cmd_director, repo=REPO, session="", transcript=str(self.path), goal="")

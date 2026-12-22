@@ -191,10 +191,33 @@ def load_prices() -> dict:
         return json.load(f)
 
 
+def price_of(model: str, prices: dict) -> dict | None:
+    """The model's rates; a dated id (claude-haiku-4-5-20251001) uses its undated entry."""
+    return prices["models"].get(model) or prices["models"].get(re.sub(r"-\d{8}$", "", model))
+
+
+def unpriced(models, prices: dict) -> list[str]:
+    """The models prices.json has no rates for: their calls count as $0, so a total is too low."""
+    return sorted({m for m in models if m and not price_of(m, prices)})
+
+
+def row_models(row: dict) -> list[str]:
+    """Model ids in a saved slice or director row, which holds them as "opus-5-5+sonnet-5-5"."""
+    cols = [row.get("model")] + [row.get(f"{r}_model") for r in ROLES]
+    return [f"claude-{m}" for c in cols if c for m in c.split("+")]
+
+
+def too_low(models: list[str]) -> str:
+    return f"cost is too low, no price for {', '.join(models)} in prices.json" if models else ""
+
+
 def cost(model: str, t: dict, prices: dict) -> float:
-    p = prices["models"].get(model)
+    p = price_of(model, prices)
     if not p:
         return 0.0
+    # Some models charge more for the whole request when its prompt is long.
+    if "long_prompt" in p and context_of(t) > p["long_prompt"]["over"]:
+        p = p["long_prompt"]
     m = 1e-6
     return m * (t["input"] * p["input"] + t["output"] * p["output"] + t["cache_read"] * p["cache_read"]
                 + t["cw5m"] * p["input"] * prices["cache_write_5m_multiplier"]
@@ -591,6 +614,7 @@ def summarise(repo, issue, slice_, w, trs, base, root, prices, pr="", note=""):
         total_tok += b["input"] + b["output"] + b["cache_read"] + cw
         total_cost += c
     row["total_tokens"], row["total_cost"] = total_tok, f"{total_cost:.2f}"
+    row["unpriced"] = unpriced((c["model"] for _, c in pairs), prices)
     row.update(slice_metrics(repo, issue, slice_))
     row.update(insights(repo, issue, slice_, row.get("pr", ""), w["branch"], base, root, start, end))
 
@@ -911,7 +935,8 @@ def upsert(path: Path, row: dict):
 def print_row(row):
     roles = ", ".join(f"{r} ${row[f'{r}_cost']} ({row[f'{r}_calls']} calls)" for r in ROLES if int(row[f"{r}_calls"]))
     print(f"#{row['issue']} {row['slice']}: ${row['total_cost']} est., {row['total_tokens']:,} tokens; {roles}; "
-          f"{row['wall_min']} min{'; approx' if row['approx'] else ''}")
+          f"{row['wall_min']} min{'; approx' if row['approx'] else ''}"
+          + (f"; WARNING: {too_low(row['unpriced'])}" if row["unpriced"] else ""))
 
 
 # ---------- commands ----------
@@ -1069,6 +1094,9 @@ def cmd_report(a):
         L.append(f"| {g} | {len(rs)} | ${statistics.median(num(r, 'total_cost') for r in rs):.2f} | "
                  f"{f'{statistics.median(per):.2f}' if per else ''} | {share('orchestrator')} | {share('planner')} | {share('implementer')} | {share('review')} |")
     drows = read_csv(run_root(a.repo) / "director.csv" if a.repo else HOME / "director-all.csv")
+    missing = unpriced((m for r in rows + drows for m in row_models(r)), load_prices())
+    if missing:
+        L[4:4] = [f"**Warning:** {too_low(missing)}.", ""]
     if drows:
         dcost = sum(num(r, "total_cost") for r in drows)
         scost = sum(num(r, "total_cost") for r in rows)
@@ -1174,6 +1202,9 @@ def cmd_rollup(a):
     write_csv(out / "images.csv", images, ["repo", "issue", "slice", "file", "caption"])
     print(f"rollup: {len(slices)} slices, {len(director)} director days, {len(decisions)} decisions, "
           f"{len(events)} events, {len(goals)} goals, {len(lanes)} lanes, {len(images)} pictures -> {out}")
+    missing = unpriced((m for r in slices + director for m in row_models(r)), load_prices())
+    if missing:
+        print(f"rollup: WARNING: {too_low(missing)}")
 
 
 def cmd_enrich(a):
@@ -1258,6 +1289,7 @@ def director_rows(repo: str, path: Path, goal: str, prices: dict, source: str) -
             "context_median": int(statistics.median(ctx)) if ctx else "", "context_max": max(ctx) if ctx else "",
             "context_last": ctx[-1] if ctx else "", "start": iso(min(times)), "end": iso(max(times)),
             "source": source, "goal_uid": goal_uid(repo, goal),
+            "unpriced": unpriced((c["model"] for c in calls + sub), prices),
         })
     return rows
 
@@ -1297,7 +1329,8 @@ def cmd_director(a):
     for r in rows:
         print(f"director {session[:8]} {r['day']}: ${r['total_cost']} est., {r['calls']} calls "
               f"(+{r['sub_calls']} subagent), context median {int(r['context_median'] or 0):,}, "
-              f"last {int(r['context_last'] or 0):,}")
+              f"last {int(r['context_last'] or 0):,}"
+              + (f"; WARNING: {too_low(r['unpriced'])}" if r["unpriced"] else ""))
 
 
 def cmd_context(a):
